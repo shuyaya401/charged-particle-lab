@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>带电粒子在磁场中的运动 · 轨迹实验</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+<defs>
+<symbol id="i-start" viewBox="0 0 24 24"><path d="M6 5v14m13-14L9 12l10 7z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 3.8 21 12 7 20.2Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4h4.6v16H5.5Zm8.4 0h4.6v16h-4.6Z"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h3m-2-9v.4"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.1 6M4 4v6h6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="i-sub" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-helix" viewBox="0 0 24 24"><path d="M2 17Q3 4 7 5c4 0 1 14-2 13-3-1 6-14 9-13 3 1-1 15-4 13S17 4 20 5c2 .7.4 8-1 11"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="19" cy="8" r="2.2" fill="currentColor"/></symbol>
+<symbol id="i-line" viewBox="0 0 24 24"><path d="M4 19 20 5m-7 0h7v7"/></symbol>
+<symbol id="i-pair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.7"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 8 8 8m0-8-8 8"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 18 18 5M8 5h10v10"/></symbol>
+</defs>
+</svg>
+<header>
+ <div class="identity"><svg class="logo" viewBox="0 0 46 46" aria-hidden="true"><g transform="rotate(-28 23 23)"><ellipse cx="14" cy="23" rx="7" ry="16" stroke-opacity=".45"/><ellipse cx="23" cy="23" rx="7" ry="16" stroke-opacity=".74"/><ellipse cx="32" cy="23" rx="7" ry="16"/><circle cx="38.7" cy="19" r="3.1" stroke="none" fill="#ffbd73"/></g></svg><h1>带电粒子在磁场中的运动</h1></div>
+ <nav id="modes" aria-label="轨迹类型">
+  <button data-mode="circle"><svg><use href="#i-circle"/></svg>圆周<span>运动</span></button>
+  <button data-mode="helix"><svg><use href="#i-helix"/></svg>螺旋<span>运动</span></button>
+  <button data-mode="line"><svg><use href="#i-line"/></svg>直线<span>运动</span></button>
+  <button data-mode="pair"><svg><use href="#i-pair"/></svg>双粒子<span>对照</span></button>
+ </nav>
+ <div class="utilities"><button id="learn" title="原理与公式"><svg><use href="#i-info"/></svg>原理</button>
+ <button id="fullscreen" title="全屏" aria-label="切换全屏"><svg><use href="#i-full"/></svg></button></div>
+</header>
+<main>
+ <section class="work" aria-label="实验画面">
+  <div id="stage">
+   <canvas id="space" tabindex="0" aria-label="粒子运动轨迹。拖动旋转，方向键调整视角。"></canvas>
+   <div class="views" id="views" role="group" aria-label="观察方向">
+    <button data-camera="free">空间</button><button data-camera="front">正面</button><button data-camera="side">侧面</button>
+    <button id="orthogonal" title="定格，从正对速度和磁力平面的方向观察" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 3v16h16M5 12h7v7"/></svg><span>看直角</span></button>
+   </div>
+   <div class="stageInfo"><span id="magInfo"></span><span id="relation"></span></div>
+   <div class="lensTools">
+    <button id="scaleLock" aria-pressed="false" title="锁定空间比例，调参后保持每厘米像素数">锁定比例</button>
+    <button id="smaller" title="缩小" aria-label="缩小"><svg><use href="#i-sub"/></svg></button>
+    <button id="fit" title="恢复默认视角和比例" aria-label="恢复默认视角和比例"><svg><use href="#i-center"/></svg></button>
+    <button id="larger" title="放大" aria-label="放大"><svg><use href="#i-add"/></svg></button>
+   </div>
+   <div id="notice" role="status" hidden></div>
+   <div id="clip" hidden>轨迹超出画面 <button id="refit">适配</button></div>
+  </div>
+  <div class="transport">
+    <button class="icon" id="start" title="回到发射时刻" aria-label="回到发射时刻"><svg><use href="#i-start"/></svg></button>
+    <button id="play" class="icon" title="播放" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+    <button class="icon" id="step" title="单步前进" aria-label="单步前进"><svg><use href="#i-step"/></svg></button>
+    <div class="time"><div><span id="elapsed">0 ns</span><span id="progress">第 1 圈</span></div>
+    <input id="scrub" type="range" min="0" max="7200" value="0" step="1" aria-label="物理时间"></div>
+    <select id="rate" title="播放速度，1× 时每秒播放 100 纳秒" aria-label="慢放速度"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
+    <button id="cycle" class="outline">演示一周</button>
+  </div>
+  <div id="sketches">
+   <button class="sketch" id="toFront" title="放大正面视图"><span class="caption"><b>正面投影</b><svg><use href="#i-arrow"/></svg></span><canvas id="front" aria-label="正面投影"></canvas></button>
+   <button class="sketch" id="toSide" title="放大侧面视图"><span class="caption"><b>侧面投影</b><svg><use href="#i-arrow"/></svg></span><canvas id="side" aria-label="侧面投影"></canvas></button>
+   <button class="sketch" id="decompose" title="查看速度分解和计算原理"><span class="caption"><b>速度分解</b><svg><use href="#i-arrow"/></svg></span><canvas id="split" aria-label="速度分解"></canvas></button>
+  </div>
+  <div id="race" hidden><div class="duelTitle"><strong id="alignment"></strong><span id="raceNote"></span></div>
+    <div class="duo"><div><span class="keyA">A</span><span id="readA"></span></div><div><span class="keyB">B</span><span id="readB"></span></div></div>
+    <canvas id="arcTrack" aria-label="两粒子的弧长和进度"></canvas>
+  </div>
+ </section>
+ <aside>
+  <div class="measure">
+   <div class="blockTitle"><h2>测量结果</h2><span id="clockInfo"><button id="slow" hidden title="转动过快可能产生视觉混叠，点此调慢播放速度">调慢</button><span id="modelTime">1 秒 ↔ 100 ns</span></span></div>
+   <div id="metrics"></div>
+   <p id="observation"></p>
+   <div id="history" hidden><div><span id="anchor"></span><button id="dismissRef" title="移除调节前的标记和轮廓">清除</button></div><div id="change"></div></div>
+  </div>
+  <div class="config">
+   <div class="blockTitle"><h2 id="settings">初始条件</h2><button id="reset"><svg><use href="#i-reset"/></svg>重置</button></div>
+   <div id="comparison" hidden><label for="test">对照条件</label><select id="test">
+     <option value="velocity">B 的速率减半</option><option value="sign">B 的电荷反号</option><option value="field">B 的磁场加倍</option><option value="mass">B 的质量加倍</option>
+    </select></div>
+   <div class="choice"><span>电荷符号</span><div><button data-pol="1"><span>＋</span> 正电</button><button data-pol="-1"><span>−</span> 负电</button></div></div>
+   <div class="choice"><span id="bLabel" title="从纸面正面看，向里为 −z，向外为 +z">磁场方向</span><div><button data-bz="-1" title="相对正面视图，沿 −z"><svg><use href="#i-in"/></svg>向里</button><button data-bz="1" title="相对正面视图，沿 +z"><svg><use href="#i-out"/></svg>向外</button></div></div>
+   <div id="sliders"></div>
+   <div class="particleProps" id="increments"></div>
+  </div>
+  <div class="layers"><div class="blockTitle"><h2>图层</h2><span>箭头只表示方向</span></div>
+  <div id="toggles">
+    <label><input type="checkbox" data-layer="velocity" checked>速度</label>
+    <label><input type="checkbox" data-layer="force" checked>磁力</label>
+    <label><input type="checkbox" data-layer="field" checked>磁场</label>
+    <label><input type="checkbox" data-layer="ruler" checked>辅助线</label>
+    <label><input type="checkbox" data-layer="path" checked>轨迹</label>
+  </div></div>
+ </aside>
+</main>
+<dialog id="principles" aria-labelledby="headline">
+ <div class="dialogTitle"><h2 id="headline">这条轨迹是怎么来的？</h2><button id="closeGuide" class="icon" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+ <div id="condition"></div>
+ <section class="explain">
+  <h3>把初速度拆成两个分量</h3>
+  <div class="equations">[[split]] [[axis]]</div>
+  <p id="values"></p>
+  <p>θ 是初速度与磁场的夹角。平行分量带符号，负值表示逆着磁场运动。垂直分量的大小决定了弯曲的半径。</p>
+  <h3>磁场改变方向，速率保持不变</h3>
+  <div class="equations">[[force]] [[work]]</div>
+  <p>当磁力不为零时，右手四指从速度方向沿较小夹角弯向磁场，拇指给出正电荷的受力方向。负电荷的受力反向。磁力不做功，动能不变。空间向量投影到平面后，原来的直角可能看起来是斜角。按「看直角」可定格，沿速度与磁力的叉积方向观察，两个向量都平行于画面。再按一次或继续播放即可恢复。</p>
+  <h3>转一圈要多久？沿轴走多远？</h3>
+  <div class="equations">[[rh]] [[period]] [[pitch]]</div>
+  <p id="answer"></p><p>这里的 B 表示磁感应强度的大小。当 B 或垂直分速度为零，粒子沿直线运动，没有实际绕圈过程。表格用横杠表示这时不适用的量。</p>
+  <h3>读图约定</h3>
+  <p>正面图中，向右为 +x，向上为 +y，指向你为 +z。⊗ 向里，⊙ 向外。侧面图中，向右为 −z，向上仍为 +y。反转磁场保留初速度，夹角随之改变。零场时以选定的参考方向量角。</p>
+  <p>主图和两幅投影共享同一物理时间，分别取景，图内横纵等比。主图箭头只表示方向，数值见测量结果。磁场箭头的间隔便于观察，不表示场强。速度分解图的两个分量按同一尺度绘制。视线与向量重合时，以 ⊙ 和 ⊗ 区分朝向。调节磁感应强度、初速率、质量或电荷量，灰色虚线保留调节前的轨迹，与新轨迹同尺对照。点「清除」或复位视角可去掉。锁定比例后改变条件，每厘米像素数不变。</p>
+  <p>双粒子均垂直入射。速率对照时对齐圆心，其余实验对齐发射点。两者是独立试验，不计相互作用。图中 A、B 是粒子编号，公式中的斜体 B 是磁感应强度。</p>
+  <h3>模型边界</h3>
+  <p>采用经典力学和静态匀强磁场。无电场，不计重力、辐射和碰撞。拖动参数时保留轨迹进度，反转电荷或磁场时回到发射瞬间。改变条件等于重做一次实验。高速播放可能造成视觉混叠，出现「调慢」时可以降低播放倍率。时间从放出粒子时算起，循环时重新发射。电荷以元电荷 e 为单位，质量以原子质量单位 u 给出。</p>
+  <p class="cite">参阅 OpenStax《University Physics Ⅱ》第 11.3 节，常量取自 NIST CODATA 2022。</p>
+ </section>
+</dialog>
+<script>/* PHYSICS */</script>
+<script>/* MOTION */</script>
+<script>/* VIEW */</script>
+<script>/* CONTROLS */</script>
+</body>
+</html>
